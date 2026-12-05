@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Bounce Back from the Depths of Hell</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+
+#story-screen {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: #181214;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 100;
+	font-family: 'Noto Sans', Arial, sans-serif;
+}
+
+.story-box {
+	max-width: 500px;
+	background-color: #242424;
+	border: 2px solid #9b3943;
+	border-radius: 6px;
+	padding: 25px;
+	text-align: center;
+	margin: 15px;
+}
+
+.story-box h2 {
+	margin-top: 0;
+	color: #f0f0f0;
+}
+
+.story-box p {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #d0d0d0;
+}
+
+.story-tip {
+	background-color: #1b1618;
+	border-left: 3px solid #9b3943;
+	padding: 10px;
+	margin: 15px 0;
+	font-size: 13px;
+	text-align: left;
+}
+
+.my-btn {
+	background-color: #5b3943;
+	color: white;
+	border: 1px solid #9b3943;
+	border-radius: 4px;
+	padding: 5px 10px;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.my-btn:hover {
+	background-color: #784b58;
+}
+
+#top-hud {
+	position: fixed;
+	top: 10px;
+	right: 10px;
+	z-index: 50;
+	font-family: 'Noto Sans', Arial, sans-serif;
+	font-size: 12px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.hud-bar {
+	background-color: #242424;
+	border: 1px solid #9b3943;
+	border-radius: 4px;
+	padding: 6px 10px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.side-box {
+	display: none;
+	width: 250px;
+	background-color: #242424;
+	border: 1px solid #9b3943;
+	border-radius: 4px;
+	padding: 10px;
+}
+
+.side-box textarea {
+	width: 100%;
+	height: 75px;
+	margin-top: 6px;
+	background-color: #181818;
+	color: white;
+	border: 1px solid #5b3943;
+	padding: 5px;
+	box-sizing: border-box;
+}
+
+.power-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background-color: #1c1c1c;
+	padding: 6px;
+	margin-top: 6px;
+	border-radius: 4px;
+}
+
+.vision-boost {
+	filter: brightness(1.25) contrast(1.25);
+}
+
+.focus-zoom {
+	transform: scale(1.15);
+}
+
+.mirror-flip {
+	transform: scaleX(-1);
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+		<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+	</head>
+<body>
+		<div id="story-screen">
+			<div class="story-box">
+				<h2>Bounce Back from the Depths of Hell</h2>
+				<p>Three tyrannical gods rule over your village from the depths below, forcing challengers into a rigged game meant to crush anyone who enters.</p>
+				<p>To save your village, you have to survive their trials and turn their own game against them.</p>
+				<div class="story-tip">
+					Every defeat teaches you how their traps work and unlocks new abilities so you can bounce back stronger.
+				</div>
+				<button class="my-btn" style="padding: 10px 20px; font-size: 14px;" onclick="startGameScreen()">Start Trial</button>
+			</div>
+		</div>
+
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<div id="top-hud">
+			<div class="hud-bar" id="main-bar">
+				<span>Total Time: <b id="time-text">00:00</b></span>
+				<span>Best: <b id="best-text">--:--</b></span>
+				<span>Defeats: <b id="deaths-text">0</b></span>
+				<button class="my-btn" onclick="addDefeat()">+ Defeat</button>
+				<button class="my-btn" onclick="toggleBox('powers-box')">Powers</button>
+				<button class="my-btn" onclick="toggleBox('notes-box')">Notes</button>
+				<button class="my-btn" onclick="openStory()">Story</button>
+				<button class="my-btn" onclick="hideHud()">Hide</button>
+			</div>
+			<button class="my-btn" id="show-btn" style="display:none;" onclick="showHud()">Show HUD</button>
+
+			<div class="side-box" id="powers-box">
+				<div><b>Milestone Powers</b></div>
+				<div class="power-row">
+					<div>
+						<div><b>Sharp Vision</b></div>
+						<div style="font-size:11px; color:#aaa;">Unlocks at 2 defeats</div>
+					</div>
+					<button class="my-btn" id="btn-vision" onclick="toggleVision()">Locked</button>
+				</div>
+				<div class="power-row">
+					<div>
+						<div><b>Arena Zoom</b></div>
+						<div style="font-size:11px; color:#aaa;">Unlocks at 4 defeats</div>
+					</div>
+					<button class="my-btn" id="btn-zoom" onclick="toggleZoom()">Locked</button>
+				</div>
+				<div class="power-row">
+					<div>
+						<div><b>Mirror Trial</b></div>
+						<div style="font-size:11px; color:#aaa;">Unlocks at 6 defeats</div>
+					</div>
+					<button class="my-btn" id="btn-mirror" onclick="toggleMirror()">Locked</button>
+				</div>
+			</div>
+
+			<div class="side-box" id="notes-box">
+				<div><b>Defeat Notes</b></div>
+				<textarea id="player-notes" placeholder="Write down trap patterns you learned..." oninput="saveNotes()"></textarea>
+				<div style="display:flex; justify-content:space-between; margin-top:6px;">
+					<button class="my-btn" onclick="resetTimer()">Restart Timer</button>
+					<button class="my-btn" onclick="saveBestTime()">Save Best</button>
+				</div>
+			</div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2711312,"index.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) return;
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		statusNotice.textContent = err instanceof Error ? err.message : String(err);
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		displayFailureNotice('Missing browser features:\n' + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			onProgress: function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				}
+			}
+		}).then(function () {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+
+let totalSeconds = 0;
+let gameStarted = false;
+let defeats = Number(localStorage.getItem('my_defeats')) || 0;
+let bestTime = Number(localStorage.getItem('my_best_time')) || 0;
+
+let visionOn = false;
+let zoomOn = false;
+let mirrorOn = false;
+
+let gameCanvas = document.getElementById('canvas');
+
+document.getElementById('deaths-text').innerText = defeats;
+document.getElementById('player-notes').value = localStorage.getItem('my_notes') || '';
+if (bestTime > 0) {
+	document.getElementById('best-text').innerText = formatClock(bestTime);
+}
+checkUnlocks();
+
+function formatClock(sec) {
+	let m = Math.floor(sec / 60);
+	let s = sec % 60;
+	if (m < 10) m = '0' + m;
+	if (s < 10) s = '0' + s;
+	return m + ':' + s;
+}
+
+setInterval(function () {
+	if (gameStarted) {
+		totalSeconds = totalSeconds + 1;
+		document.getElementById('time-text').innerText = formatClock(totalSeconds);
+	}
+}, 1000);
+
+function startGameScreen() {
+	document.getElementById('story-screen').style.display = 'none';
+	gameStarted = true;
+	gameCanvas.focus();
+}
+
+function openStory() {
+	document.getElementById('story-screen').style.display = 'flex';
+}
+
+function addDefeat() {
+	defeats = defeats + 1;
+	document.getElementById('deaths-text').innerText = defeats;
+	localStorage.setItem('my_defeats', defeats);
+	checkUnlocks();
+	gameCanvas.focus();
+}
+
+function checkUnlocks() {
+	if (defeats >= 2 && !visionOn) document.getElementById('btn-vision').innerText = 'Off';
+	if (defeats >= 4 && !zoomOn) document.getElementById('btn-zoom').innerText = 'Off';
+	if (defeats >= 6 && !mirrorOn) document.getElementById('btn-mirror').innerText = 'Off';
+}
+
+function toggleVision() {
+	if (defeats < 2) return;
+	visionOn = !visionOn;
+	gameCanvas.classList.toggle('vision-boost', visionOn);
+	document.getElementById('btn-vision').innerText = visionOn ? 'On' : 'Off';
+	gameCanvas.focus();
+}
+
+function toggleZoom() {
+	if (defeats < 4) return;
+	zoomOn = !zoomOn;
+	gameCanvas.classList.toggle('focus-zoom', zoomOn);
+	document.getElementById('btn-zoom').innerText = zoomOn ? 'On' : 'Off';
+	gameCanvas.focus();
+}
+
+function toggleMirror() {
+	if (defeats < 6) return;
+	mirrorOn = !mirrorOn;
+	gameCanvas.classList.toggle('mirror-flip', mirrorOn);
+	document.getElementById('btn-mirror').innerText = mirrorOn ? 'On' : 'Off';
+	gameCanvas.focus();
+}
+
+function toggleBox(boxId) {
+	let box = document.getElementById(boxId);
+	if (box.style.display === 'block') {
+		box.style.display = 'none';
+	} else {
+		document.getElementById('powers-box').style.display = 'none';
+		document.getElementById('notes-box').style.display = 'none';
+		box.style.display = 'block';
+	}
+}
+
+function saveNotes() {
+	localStorage.setItem('my_notes', document.getElementById('player-notes').value);
+}
+
+function resetTimer() {
+	totalSeconds = 0;
+	document.getElementById('time-text').innerText = '00:00';
+	gameCanvas.focus();
+}
+
+function saveBestTime() {
+	if (totalSeconds > 0 && (bestTime === 0 || totalSeconds < bestTime)) {
+		bestTime = totalSeconds;
+		localStorage.setItem('my_best_time', bestTime);
+		document.getElementById('best-text').innerText = formatClock(bestTime);
+	}
+	gameCanvas.focus();
+}
+
+function hideHud() {
+	document.getElementById('main-bar').style.display = 'none';
+	document.getElementById('powers-box').style.display = 'none';
+	document.getElementById('notes-box').style.display = 'none';
+	document.getElementById('show-btn').style.display = 'block';
+	gameCanvas.focus();
+}
+
+function showHud() {
+	document.getElementById('main-bar').style.display = 'flex';
+	document.getElementById('show-btn').style.display = 'none';
+	gameCanvas.focus();
+}
+		</script>
+	</body>
+</html>
